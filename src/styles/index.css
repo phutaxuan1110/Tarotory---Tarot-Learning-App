@@ -1,0 +1,265 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-base: #070b18;
+    --bg-deep: #0c1229;
+    --bg-surface: #141c3a;
+    --line: #2a3563;
+    --royal: #6d4ac4;
+    --gold: #c9a24b;
+    --ivory: #f2eadb;
+
+    /* Nền dùng chung cho html, body, #root và app shell. Giữ cùng một màu để
+       khi Safari tính lại viewport hoặc khi người dùng overscroll thì không
+       lộ ra dải màu khác. */
+    --app-background: var(--bg-base);
+
+    /* Chiều cao phần nội dung của bottom navigation, KHÔNG gồm safe area. */
+    --nav-content-height: 4.25rem;
+    /* Safe area của home indicator, có sàn tối thiểu cho máy không có inset. */
+    --nav-safe-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+    /* Tổng chiều cao nav thật sự chiếm chỗ trên màn hình. */
+    --nav-total-height: calc(var(--nav-content-height) + var(--nav-safe-bottom));
+
+    color-scheme: dark;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /*
+   * Chiều cao gốc dùng min-height, không dùng height.
+   *
+   * height: 100% giải theo initial containing block, trên iOS Safari bằng 100vh
+   * (viewport khi đã thu thanh công cụ). App shell lại dùng 100dvh (viewport
+   * hiện tại). Khi thanh công cụ đang hiện, 100vh > 100dvh nên tài liệu cao hơn
+   * vùng nhìn thấy, và dải chênh lệch đó lộ ra dưới bottom navigation.
+   */
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    background-color: var(--app-background);
+  }
+
+  body,
+  #root {
+    min-height: 100vh;
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    min-height: 100dvh;
+  }
+
+  body {
+    @apply font-body text-ivory antialiased;
+    display: flex;
+    flex-direction: column;
+    text-rendering: optimizeLegibility;
+  }
+
+  #root {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  /* Không đặt overflow-x trên html hay body: trên iOS Safari điều đó biến phần
+     tử gốc thành scroll container, làm position: fixed không còn neo theo
+     viewport và phá luôn cơ chế dvh khi thanh công cụ co lại. Thay vào đó chặn
+     tràn ngang ở cấp phần tử. */
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select,
+  [role='button'] {
+    @apply outline-none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  input,
+  textarea {
+    /* iOS zoom vào input nếu cỡ chữ nhỏ hơn 16px. */
+    font-size: 16px;
+  }
+
+  ::selection {
+    background: rgba(109, 74, 196, 0.45);
+  }
+}
+
+@layer components {
+  /*
+   * Vỏ điện thoại: trên desktop ứng dụng nằm giữa, rộng tối đa 480px.
+   * Dùng min-height chứ không phải height để nội dung dài hơn vẫn cuộn được,
+   * và không đặt max-height hay overflow ở đây.
+   */
+  .phone-shell {
+    @apply relative mx-auto flex w-full max-w-[480px] flex-1 flex-col;
+    min-height: 100vh;
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
+    min-height: 100dvh;
+    background-color: var(--app-background);
+    background-image:
+      radial-gradient(120% 60% at 50% -10%, rgba(109, 74, 196, 0.28) 0%, transparent 60%),
+      radial-gradient(90% 50% at 100% 100%, rgba(201, 162, 75, 0.1) 0%, transparent 55%),
+      linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-base) 55%);
+  }
+
+  /*
+   * Bottom navigation luôn bám sát cạnh dưới bằng bottom: 0.
+   *
+   * Safe area được cộng vào padding-bottom BÊN TRONG nav, không phải bottom hay
+   * margin-bottom. Nhờ vậy nền của nav kéo dài xuống phía sau vùng home
+   * indicator, còn icon và label vẫn nằm phía trên vùng đó.
+   */
+  .app-nav-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    margin-inline: auto;
+    width: 100%;
+    max-width: 480px;
+    padding-bottom: var(--nav-safe-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  .app-nav-bar__item {
+    height: var(--nav-content-height);
+  }
+
+  .glass {
+    @apply border border-white/5 bg-white/[0.04];
+    backdrop-filter: blur(10px);
+  }
+
+  .panel {
+    @apply rounded-xl2 border border-line/60 bg-surface/70 shadow-card;
+  }
+
+  .hairline {
+    @apply border-t border-line/50;
+  }
+
+  .gold-rule {
+    background: linear-gradient(90deg, transparent, rgba(201, 162, 75, 0.55), transparent);
+    height: 1px;
+  }
+
+  .tap {
+    @apply min-h-[44px] min-w-[44px] select-none;
+  }
+
+  .scroll-x {
+    @apply flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1;
+    scrollbar-width: none;
+  }
+
+  .scroll-x::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Khung vàng mảnh quanh lá bài — chi tiết nhận diện của ứng dụng. */
+  .card-frame {
+    @apply relative overflow-hidden rounded-lg bg-black/40;
+    box-shadow:
+      0 0 0 1px rgba(201, 162, 75, 0.45),
+      0 10px 30px -14px rgba(0, 0, 0, 0.9);
+  }
+
+  .prose-vi {
+    @apply text-[0.9375rem] leading-relaxed text-ivory/85;
+  }
+
+  .prose-vi p + p {
+    @apply mt-3;
+  }
+
+  .label-eyebrow {
+    @apply font-numeral text-2xs uppercase tracking-[0.18em] text-gold/80;
+  }
+}
+
+@layer utilities {
+  /* Lề nội dung: luôn tối thiểu 1rem, và nới ra khi máy có safe area (ví dụ iPhone nằm ngang). */
+  .px-gutter {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+
+  /* Cho phần tử tràn viền kéo ngược ra hết lề của .px-gutter. */
+  .-mx-gutter {
+    margin-left: calc(-1 * max(1rem, env(safe-area-inset-left)));
+    margin-right: calc(-1 * max(1rem, env(safe-area-inset-right)));
+  }
+
+  /* Cho thanh dán sát viền màn hình như header và bottom navigation. */
+  .px-edge {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  /*
+   * Chừa chỗ cho bottom navigation. Suy ra từ chính biến chiều cao của nav nên
+   * hai bên không bao giờ lệch nhau, và không dùng con số pixel cố định.
+   */
+  .pad-for-nav {
+    padding-bottom: calc(var(--nav-total-height) + 0.75rem);
+  }
+
+  /* Dùng cho phần tử nổi phía trên bottom navigation (toast, dải cập nhật). */
+  .above-app-nav {
+    bottom: calc(var(--nav-total-height) + 0.75rem);
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
